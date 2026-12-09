@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 
-from pixel import BLUE, BONE, EMBER, INK, NAVY, NIGHT, SAND, Canvas, apng, fbm, hash01, ramp, text_width
+from pixel import BLUE, BONE, EMBER, INK, NAVY, NIGHT, SAND, Canvas, apng, fbm, hash01, ramp, text_width, threshold
 
 W, H = 224, 112
 FRAMES, FRAME_MS = 72, 110  # a 7.9 s loop: many short frames, so the motion is slow and even
@@ -164,7 +164,104 @@ def moth(c: Canvas, f: int) -> None:
     c.text("52 mm", cx + 48, 64, BLUE)
 
 
-MOTIFS = {"wave": wave, "orb": orb, "racks": racks, "form": form, "code": code, "moth": moth}
+def _ridge(x: int) -> int:
+    """Height of the ground under the Datorvakt lighthouse, with a headland for it to stand on."""
+    return 62 + int(10 * (fbm(x / 45.0, seed=41) - 0.5) - 7 * math.exp(-((x - 52) / 20.0) ** 2))
+
+
+_MIST: dict = {}
+
+
+def _mist(x: int, y: int) -> float:
+    """Still streaks of mist over the ground. Only the beam shows them, as it passes through."""
+    if not _MIST:
+        for my in range(H):
+            for mx in range(W):
+                _MIST[mx, my] = 0.5 + 1.0 * fbm(mx / 20.0, my / 5.0, seed=77)
+    return _MIST[x, y]
+
+
+def watch(c: Canvas, f: int) -> None:
+    """Datorvakt: a lighthouse turning over dark ground; what the beams catch glows ember.
+
+    The lamp throws a strong beam and a weak one opposite it. Seen from the side they
+    lengthen and thin as they swing out, shorten and fan as they turn towards us, and
+    the strong one flares when it points straight at the viewer.
+    """
+    a = 2 * math.pi * f / FRAMES
+    side, toward = math.cos(a), math.sin(a)  # of the strong beam; the weak one is opposite
+    flat = abs(side)
+    tx = 52
+    ly = _ridge(tx) - 24  # the lamp
+    ground = [_ridge(x) for x in range(W)]
+    power = {1: 1.0 if side >= 0 else 0.5, -1: 0.5 if side >= 0 else 1.0}  # right, left
+    reach = 22 + 175 * flat
+    widen = 0.09 + 0.30 * (1 - flat) ** 2
+    flare = max(0.0, toward) ** 8 + 0.4 * max(0.0, -toward) ** 8
+
+    for i in range(26):  # a few stars, some of them twinkling
+        sx, sy = int(hash01(i, 5) * W), 3 + int(hash01(i, 6) * 34)
+        if hash01(i, 7, f // 9) > 0.25:
+            c.set(sx, sy, BONE if hash01(i, 8) > 0.8 else BLUE)
+
+    def light(x: int, y: int) -> float:
+        way = 1 if x > tx else -1
+        d = abs(x - tx)
+        tone = 0.0
+        if 0 < d <= reach:
+            across = max(0.0, 1 - abs(y - ly) / (1.5 + d * widen))
+            tone = (1 - d / reach) ** 0.8 * across ** 1.3 * power[way] * (0.3 + 0.7 * flat) * _mist(x, y)
+        if flare > 0.02:
+            r = math.hypot(x - tx, y - ly)
+            glow = max(0.0, 1 - r / 17.0) ** 1.6
+            if y == ly:
+                glow = max(glow, 1 - d / 46.0)
+            if x == tx:
+                glow = max(glow, 1 - abs(y - ly) / 15.0)
+            tone = max(tone, flare * glow)
+        return tone
+
+    for y in range(2, 74):
+        for x in range(W):
+            if y >= ground[x]:  # the ground, fading into the card below it
+                if 1 - ((y - ground[x]) / (76.0 - ground[x])) ** 2 > threshold(x, y):
+                    lit = y == ground[x] and light(x, ly) * (1 - abs(x - tx) / 240.0) > 0.22
+                    c.px[y][x] = NAVY if lit else INK  # the beam grazes the ridge under it
+                continue
+            t = min(1.0, light(x, y)) * 4
+            step = min(int(t), 3)
+            step += 1 if t - step > threshold(x, y) else 0
+            if step:
+                c.px[y][x] = (NAVY, BLUE, SAND, BONE)[step - 1]
+
+    base = ground[tx]
+    for y in range(ly + 3, base + 1):  # the tower, banded, a little wider at the foot
+        half = 2 + (y - ly) // 12
+        for x in range(tx - half, tx + half + 1):
+            c.set(x, y, BONE if ((y - ly) // 5) % 2 else BLUE)
+    for x in range(tx - 4, tx + 5):
+        c.set(x, ly + 2, BLUE)  # the gallery
+    _rect(c, tx - 2, ly - 2, 5, 4, BONE if flare > 0.3 else SAND, BONE if flat < 0.6 else SAND)
+    for k in range(3):
+        for x in range(tx - 2 + k, tx + 3 - k):
+            c.set(x, ly - 3 - k, BLUE)  # the roof
+
+    ex = 176  # something out there that was not there before
+    ey = ground[ex] - 3
+    hit = flat ** 6 * power[1]  # how squarely a beam is on it right now
+    if hit > 0.55:
+        _rect(c, ex - 1, ey - 1, 5, 5, EMBER, EMBER)
+        _rect(c, ex, ey, 3, 3, SAND, BONE)
+    elif hit > 0.25:
+        _rect(c, ex - 1, ey - 1, 5, 5, EMBER, EMBER)
+    elif hit > 0.06:
+        _rect(c, ex, ey, 3, 3, EMBER, EMBER)
+    else:
+        c.set(ex + 1, ey + 1, EMBER)  # the afterglow, until the next pass
+
+
+MOTIFS = {"wave": wave, "orb": orb, "racks": racks, "form": form, "code": code, "moth": moth,
+          "watch": watch}
 
 
 def render(ctx: dict) -> dict:

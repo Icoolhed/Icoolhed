@@ -32,6 +32,13 @@
       "line": "visual form builder",
       "motif": "form",
       "url": "https://github.com/icoolhed-hq/formcraft"
+    },
+    {
+      "slug": "datorvakt",
+      "name": "Datorvakt",
+      "line": "windows alarm for security changes",
+      "motif": "watch",
+      "url": "https://github.com/Icoolhed/datorvakt"
     }
   ]
 }

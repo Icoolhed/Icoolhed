@@ -29,6 +29,10 @@
   <a href="https://github.com/icoolhed-hq/formcraft"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-formcraft.png" width="49%" alt="Formcraft: a visual form builder in one React file. Public repo." /></a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Icoolhed/datorvakt"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-datorvakt.png" width="49%" alt="Datorvakt: a Windows alarm that tells my phone when the computer's security settings change. Public repo." /></a>
+</p>
+
 <br />
 
 <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/contributions.png" width="100%" alt="My GitHub contributions over the last 12 months drawn as a dithered ridgeline, one point per week, with the total, best day and longest streak." />
