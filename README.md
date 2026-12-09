@@ -20,6 +20,10 @@
 <br />
 
 <p align="center">
+  <a href="https://github.com/Icoolhed/datorvakt"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-datorvakt.png" width="99%" alt="Datorvakt: a Windows alarm that tells my phone when the computer's security settings change. Public repo." /></a>
+</p>
+
+<p align="center">
   <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-loopline.png" width="49%" alt="Loopline: a self-hosted file server built around a music producer's workflow." />
   <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-jarvis.png" width="49%" alt="Jarvis: a personal assistant built on my own notes." />
 </p>
@@ -27,10 +31,6 @@
 <p align="center">
   <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-isak-sandbox.png" width="49%" alt="isak-sandbox: a single-node K3s lab for breaking things safely." />
   <a href="https://github.com/icoolhed-hq/formcraft"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-formcraft.png" width="49%" alt="Formcraft: a visual form builder in one React file. Public repo." /></a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Icoolhed/datorvakt"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-datorvakt.png" width="49%" alt="Datorvakt: a Windows alarm that tells my phone when the computer's security settings change. Public repo." /></a>
 </p>
 
 <br />

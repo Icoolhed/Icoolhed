@@ -11,6 +11,7 @@ import math
 from pixel import BLUE, BONE, EMBER, INK, NAVY, NIGHT, SAND, Canvas, apng, fbm, hash01, ramp, text_width, threshold
 
 W, H = 224, 112
+WIDE_W = 452                # a card with "wide": true spans two columns of the README
 FRAMES, FRAME_MS = 72, 110  # a 7.9 s loop: many short frames, so the motion is slow and even
 STEPS = 24                  # the stepped motifs (typing, blinking) count in 24 beats per loop
 STEP_MS = FRAMES * FRAME_MS // STEPS
@@ -28,10 +29,10 @@ def _rect(c: Canvas, x0: int, y0: int, w: int, h: int, colour: int, fill: int | 
                 c.set(x, y, fill)
 
 
-def _background(seed: int) -> Canvas:
-    c = Canvas(W, H)
+def _background(seed: int, w: int = W) -> Canvas:
+    c = Canvas(w, H)
     for y in range(H):
-        for x in range(W):
+        for x in range(w):
             grain = 0.10 * (fbm(x / 30.0, y / 12.0, seed=seed) - 0.5)
             c.px[y][x] = ramp(0.12 + 0.55 * (y / H) ** 1.5 + grain, [INK, NIGHT, NAVY, NAVY], x, y)
     return c
@@ -164,9 +165,9 @@ def moth(c: Canvas, f: int) -> None:
     c.text("52 mm", cx + 48, 64, BLUE)
 
 
-def _ridge(x: int) -> int:
-    """Height of the ground under the Datorvakt lighthouse, with a headland for it to stand on."""
-    return 62 + int(10 * (fbm(x / 45.0, seed=41) - 0.5) - 7 * math.exp(-((x - 52) / 20.0) ** 2))
+def _ridge(x: int, tx: int) -> int:
+    """Height of the ground around the Datorvakt lighthouse at tx, with a headland for it to stand on."""
+    return 62 + int(10 * (fbm(x / 45.0, seed=41) - 0.5) - 7 * math.exp(-((x - tx) / 20.0) ** 2))
 
 
 _MIST: dict = {}
@@ -174,10 +175,8 @@ _MIST: dict = {}
 
 def _mist(x: int, y: int) -> float:
     """Still streaks of mist over the ground. Only the beam shows them, as it passes through."""
-    if not _MIST:
-        for my in range(H):
-            for mx in range(W):
-                _MIST[mx, my] = 0.5 + 1.0 * fbm(mx / 20.0, my / 5.0, seed=77)
+    if (x, y) not in _MIST:
+        _MIST[x, y] = 0.5 + 1.0 * fbm(x / 20.0, y / 5.0, seed=77)
     return _MIST[x, y]
 
 
@@ -191,16 +190,17 @@ def watch(c: Canvas, f: int) -> None:
     a = 2 * math.pi * f / FRAMES
     side, toward = math.cos(a), math.sin(a)  # of the strong beam; the weak one is opposite
     flat = abs(side)
-    tx = 52
-    ly = _ridge(tx) - 24  # the lamp
-    ground = [_ridge(x) for x in range(W)]
+    w = c.w
+    tx = 52 if w == W else int(w * 0.3)  # on a wide card there is room for both beams
+    ly = _ridge(tx, tx) - 24  # the lamp
+    ground = [_ridge(x, tx) for x in range(w)]
     power = {1: 1.0 if side >= 0 else 0.5, -1: 0.5 if side >= 0 else 1.0}  # right, left
-    reach = 22 + 175 * flat
+    reach = 22 + 0.78 * w * flat
     widen = 0.09 + 0.30 * (1 - flat) ** 2
     flare = max(0.0, toward) ** 8 + 0.4 * max(0.0, -toward) ** 8
 
-    for i in range(26):  # a few stars, some of them twinkling
-        sx, sy = int(hash01(i, 5) * W), 3 + int(hash01(i, 6) * 34)
+    for i in range(26 * w // W):  # a few stars, some of them twinkling
+        sx, sy = int(hash01(i, 5) * w), 3 + int(hash01(i, 6) * 34)
         if hash01(i, 7, f // 9) > 0.25:
             c.set(sx, sy, BONE if hash01(i, 8) > 0.8 else BLUE)
 
@@ -222,10 +222,10 @@ def watch(c: Canvas, f: int) -> None:
         return tone
 
     for y in range(2, 74):
-        for x in range(W):
+        for x in range(w):
             if y >= ground[x]:  # the ground, fading into the card below it
                 if 1 - ((y - ground[x]) / (76.0 - ground[x])) ** 2 > threshold(x, y):
-                    lit = y == ground[x] and light(x, ly) * (1 - abs(x - tx) / 240.0) > 0.22
+                    lit = y == ground[x] and light(x, ly) * (1 - abs(x - tx) / (w + 16.0)) > 0.22
                     c.px[y][x] = NAVY if lit else INK  # the beam grazes the ridge under it
                 continue
             t = min(1.0, light(x, y)) * 4
@@ -246,7 +246,7 @@ def watch(c: Canvas, f: int) -> None:
         for x in range(tx - 2 + k, tx + 3 - k):
             c.set(x, ly - 3 - k, BLUE)  # the roof
 
-    ex = 176  # something out there that was not there before
+    ex = w - 48  # something out there that was not there before
     ey = ground[ex] - 3
     hit = flat ** 6 * power[1]  # how squarely a beam is on it right now
     if hit > 0.55:
@@ -267,9 +267,10 @@ MOTIFS = {"wave": wave, "orb": orb, "racks": racks, "form": form, "code": code, 
 def render(ctx: dict) -> dict:
     out = {}
     for n, project in enumerate(ctx["content"].get("projects", [])):
-        base = _background(100 + n)
+        w = WIDE_W if project.get("wide") else W
+        base = _background(100 + n, w)
         name = project["name"]
-        base.text(name, min(12, (W - text_width(name, 2)) // 2), 78, BONE, size=2, outline=INK)
+        base.text(name, min(12, (w - text_width(name, 2)) // 2), 78, BONE, size=2, outline=INK)
         base.text(project["line"], 12, 98, SAND, outline=INK)
         draw = MOTIFS[project["motif"]]
         frames = []

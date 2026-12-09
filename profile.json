@@ -38,6 +38,7 @@
       "name": "Datorvakt",
       "line": "windows alarm for security changes",
       "motif": "watch",
+      "wide": true,
       "url": "https://github.com/Icoolhed/datorvakt"
     }
   ]
