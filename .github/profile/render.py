@@ -30,8 +30,7 @@ sys.path.insert(0, str(HERE))
 # Panel name -> module in this folder exposing render(ctx) -> {filename: png_bytes}.
 PANELS = {
     "hero": "hero",        # hero.png
-    "terrain": "terrain",  # contributions.png (needs data)
-    "cards": "cards",      # card-<slug>.png per project
+    "places": "places",    # shore, house, abyss, formcraft, seabed (the last needs data)
 }
 
 

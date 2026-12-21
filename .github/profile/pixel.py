@@ -8,6 +8,7 @@ bitmap font, hash-based noise, and an animated-PNG encoder. Standard library onl
 from __future__ import annotations
 
 import math
+import random
 import struct
 import zlib
 
@@ -60,6 +61,13 @@ def hash01(*ints: int) -> float:
         h = (h * 0xC2B2AE35) & 0xFFFFFFFF
         h ^= h >> 15
     return h / 0x100000000
+
+
+def scatter(n: int, dims: int, seed: int) -> list[tuple[float, ...]]:
+    """n repeatable random points in the unit cube. hash01 on consecutive integers
+    lines up in rows when it is used for positions; this does not."""
+    rng = random.Random(seed)
+    return [tuple(rng.random() for _ in range(dims)) for _ in range(n)]
 
 
 def _smooth(t: float) -> float:

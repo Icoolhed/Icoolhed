@@ -9,37 +9,37 @@
   },
   "projects": [
     {
-      "slug": "loopline",
-      "name": "Loopline",
-      "line": "file server for music producers",
-      "motif": "wave"
+      "slug": "datorvakt",
+      "name": "Datorvakt",
+      "line": "alarm for security changes",
+      "url": "https://github.com/Icoolhed/datorvakt"
     },
     {
       "slug": "jarvis",
       "name": "Jarvis",
-      "line": "an assistant built on my notes",
-      "motif": "orb"
+      "line": "knows my notes"
+    },
+    {
+      "slug": "loopline",
+      "name": "Loopline",
+      "line": "music file server"
     },
     {
       "slug": "isak-sandbox",
       "name": "isak-sandbox",
-      "line": "k3s lab for breaking things",
-      "motif": "racks"
+      "line": "k3s to break"
+    },
+    {
+      "slug": "abyss",
+      "name": "Abyss",
+      "line": "an obsidian vault, alive",
+      "url": "https://github.com/Icoolhed/abyss-view"
     },
     {
       "slug": "formcraft",
       "name": "Formcraft",
       "line": "visual form builder",
-      "motif": "form",
       "url": "https://github.com/icoolhed-hq/formcraft"
-    },
-    {
-      "slug": "datorvakt",
-      "name": "Datorvakt",
-      "line": "windows alarm for security changes",
-      "motif": "watch",
-      "wide": true,
-      "url": "https://github.com/Icoolhed/datorvakt"
     }
   ]
 }

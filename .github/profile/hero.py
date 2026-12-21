@@ -24,7 +24,7 @@ import math
 from datetime import datetime, timezone
 
 from pixel import (BLUE, BONE, EMBER, GREEN, INK, NAVY, NIGHT, SAND, Canvas, apng, fbm, hash01,
-                   ramp, threshold)
+                   ramp, scatter, threshold)
 from sky import Light, light_for
 
 W, H = 360, 140
@@ -38,6 +38,7 @@ SKY_ROWS = HORIZON + 6
 SUN_R = 7
 MOON = (292, 36, 25)         # centre x, centre y, radius
 MAX_METEORS = 6
+STARS = scatter(400, 2, seed=1)
 FALL = 144                   # precipitation wraps every FALL rows, so the loop is seamless
 AURORA_KP = 5.0
 
@@ -45,7 +46,7 @@ AURORA_KP = 5.0
 RIDGES = [
     ("far", 100, 26, 1 / 70.0, 3, 0.62, True),
     ("mid", 114, 24, 1 / 46.0, 5, 0.55, True),
-    ("near", 133, 20, 1 / 30.0, 8, 0.35, False),
+    ("near", 133, 20, 1 / 30.0, 8, 0.55, False),
 ]
 CABIN_X = 292
 CABIN = [  # the cabin stands on the near ridge; R roof, # wall, o window, D door
@@ -137,7 +138,7 @@ def _stars(c: Canvas, light: Light, count: int, f: int) -> None:
     for i in range(count):
         if hash01(i, 7) >= light.stars:  # the stars come out one by one as it gets darker
             continue
-        x, y = int(hash01(i, 1) * W), int(hash01(i, 2) ** 1.6 * HORIZON * 0.62)
+        x, y = int(STARS[i][0] * W), int(STARS[i][1] ** 1.6 * HORIZON * 0.62)
         if c.px[y][x] not in (INK, NIGHT):
             continue
         if hash01(i, 4) < 0.35:  # about a third of the stars twinkle, each at its own pace
@@ -250,6 +251,9 @@ def _cabin(c: Canvas, snow: float) -> None:
             c.set(CABIN_X + col, top + r, colour)
     for dy in (0, 1):
         c.set(CABIN_X + CHIMNEY[0], top + CHIMNEY[1] + dy, NIGHT)
+    for y in range(_cabin_ground() + 1, H):  # the ladder down to the rooms in house.png
+        for x in range(299, 307):
+            c.set(x, y, NAVY if x in (300, 305) else BLUE if y % 4 == 0 and 300 < x < 305 else INK)
 
 
 def _cabin_life(c: Canvas, light: Light, home: bool, lean: float, festive: bool, f: int) -> None:
@@ -320,6 +324,17 @@ def _precipitation(c: Canvas, rain: float, snow: float, lean: float, f: int) -> 
                 c.set(x - round(lean * k * 0.5), y + k, BLUE)
 
 
+def precipitation(c: Canvas, cond: dict, f: int, frames: int) -> None:
+    """The same rain or snow for a slice below the hero, whose loop has its own length."""
+    rain, snow = cond.get("rain") or 0.0, cond.get("snow") or 0.0
+    _precipitation(c, rain, snow, wind_lean(cond), f * FRAMES // frames)
+
+
+def wind_lean(cond: dict) -> float:
+    """The picture looks south, so east is on the left: a west wind blows things to the left."""
+    return -math.sin(math.radians(cond.get("wdir") or 0.0)) * min(1.0, (cond.get("wind") or 0.0) / 10)
+
+
 def _overlay(c: Canvas, layer: Canvas) -> None:
     for y in range(H):
         row, over = c.px[y], layer.px[y]
@@ -337,8 +352,7 @@ def render(ctx: dict) -> dict:
     home = any(recent)
     season = snow_amount(ctx["when"], content["place"]["lat"])
     stars = min(400, sum(d["count"] for d in data["calendar"][-365:])) if data else 140
-    # The picture looks south, so east is on the left: a west wind blows things to the left.
-    lean = -math.sin(math.radians(cond.get("wdir") or 0.0)) * min(1.0, (cond.get("wind") or 0.0) / 10)
+    lean = wind_lean(cond)
     when = ctx["when"]
     festive = (when.month == 12) or (when.month == 1 and when.day <= 6)
     new_year = (when.month, when.day) in ((12, 31), (1, 1))

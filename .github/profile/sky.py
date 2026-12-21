@@ -1,7 +1,7 @@
 """Where the sun is, and which colours the scene gets for it.
 
 The panels follow the real time of day at the place in profile.json: the
-renderer runs hourly, works out the sun's elevation, and blends between four
+renderer runs through the day, works out the sun's elevation, and blends between four
 looks (night, dusk, sunset, day). Dawn reuses dusk and sunset.
 """
 
@@ -37,27 +37,27 @@ def sun_position(when: datetime, lat: float, lon: float) -> tuple[float, float]:
 
 
 # Sun elevation in degrees -> the colour ramps used at that elevation.
-#   sky/cloud/far/mid/near: the hero.  plain/hills: the contributions panel.
+#   sky/cloud/far/mid/near: the hero.  bay/water: everything below it (backdrop.py).
 LOOKS = [
     (-18.0, {  # night
         "sky": [INK, INK, INK, NIGHT, NIGHT, NAVY], "cloud": [NIGHT, NIGHT, NAVY],
-        "far": [INK, NIGHT, NAVY, NAVY], "mid": [INK, INK, NIGHT, NAVY], "near": [INK, INK, INK, NIGHT],
-        "plain": [INK, INK, NIGHT, NAVY], "hills": [NIGHT, NAVY, BLUE],
+        "far": [INK, NIGHT, NAVY, NAVY], "mid": [INK, INK, NIGHT, NAVY], "near": [INK, INK, NIGHT, NAVY],
+        "bay": [INK, NIGHT, NAVY, BLUE], "water": [INK, NIGHT, NAVY],
     }),
     (-6.0, {  # dusk
         "sky": [INK, INK, NIGHT, NAVY, EMBER, SAND], "cloud": [NIGHT, NAVY, BLUE],
         "far": [NIGHT, NAVY, BLUE, EMBER], "mid": [INK, NIGHT, NAVY, BLUE], "near": [INK, INK, NIGHT, NAVY],
-        "plain": [INK, NIGHT, NAVY, EMBER], "hills": [NIGHT, NAVY, BLUE],
+        "bay": [NIGHT, NAVY, BLUE, EMBER], "water": [INK, NIGHT, NAVY],
     }),
     (0.0, {  # sunset
         "sky": [NIGHT, NAVY, BLUE, EMBER, SAND, BONE], "cloud": [NAVY, BLUE, SAND],
         "far": [NIGHT, NAVY, BLUE, SAND], "mid": [INK, NIGHT, NAVY, BLUE], "near": [INK, INK, NIGHT, NAVY],
-        "plain": [NIGHT, NAVY, BLUE, EMBER], "hills": [NIGHT, NAVY, BLUE],
+        "bay": [NIGHT, NAVY, BLUE, SAND], "water": [INK, NIGHT, NAVY, BLUE],
     }),
     (8.0, {  # day
         "sky": [NAVY, NAVY, BLUE, BLUE, BONE, BONE], "cloud": [NAVY, BLUE, BONE],
         "far": [NAVY, BLUE, BLUE, BONE], "mid": [NIGHT, NAVY, BLUE, BLUE], "near": [INK, NIGHT, NAVY, NAVY],
-        "plain": [NAVY, NAVY, BLUE, BONE], "hills": [NIGHT, NAVY, NAVY],
+        "bay": [NAVY, BLUE, BLUE, BONE], "water": [INK, NIGHT, NAVY, BLUE, BLUE],
     }),
 ]
 

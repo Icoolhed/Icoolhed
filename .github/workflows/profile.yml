@@ -6,9 +6,9 @@ name: Render profile
 
 on:
   schedule:
-    # Hourly, so the sky keeps up with the time of day. Off the top of the hour,
-    # when scheduled runs are delayed the most.
-    - cron: "17 * * * *"
+    # GitHub drops most scheduled runs: an hourly schedule only gave 4 to 6 a day.
+    # Asking three times an hour is an attempt to get closer to one.
+    - cron: "7,27,47 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
