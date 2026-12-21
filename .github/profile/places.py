@@ -1,9 +1,9 @@
 """The slices below the hero, top to bottom. Each project is a place in the same world.
 
   shore      Datorvakt     a lighthouse keeping watch over the bay
-  house      Loopline, Jarvis, isak-sandbox    the rooms dug out under the cabin
+  house      Loopline, isak-sandbox    the rooms dug out under the cabin
   abyss      Abyss         a creature made of notes, changing shape
-  formcraft  Formcraft     a submarine whose window is a form filling itself in
+  formcraft  Formcraft     an old computer on a ledge, its screen a form filling itself in
   seabed     contributions the last 12 months, one point per week
 
 The rock and water come from backdrop.py and hold still; only what is drawn
@@ -135,15 +135,15 @@ def _lay(c: Canvas, layer: Canvas) -> None:
 
 # --- house: the rooms under the cabin ------------------------------------------------
 # room -> x, y (global), width, height
-ROOMS = {"jarvis": (238, 263, 104, 34), "loopline": (124, 324, 104, 42), "isak-sandbox": (238, 324, 104, 42)}
+ROOMS = {"loopline": (124, 324, 104, 42), "isak-sandbox": (238, 324, 104, 42)}
 
 
 def _shaft(c: Canvas, y0: int) -> None:
-    """The way down from the cabin: a ladder, a short tunnel and two more ladders."""
-    for x, y, w, h in ((299, 140, 8, 92), (299, 222, 41, 11), (332, 222, 8, 41), (332, 297, 8, 27), (228, 351, 10, 15)):
+    """The way down from the cabin: a ladder, a short tunnel and another ladder."""
+    for x, y, w, h in ((299, 140, 8, 92), (299, 222, 41, 11), (332, 222, 8, 102), (228, 351, 10, 15)):
         _box(c, x, y - y0, w, h, INK)
     _box(c, 299, 232 - y0, 33, 1, BLUE)
-    for x, top, bottom in ((299, 140, 232), (332, 233, 296), (332, 297, 365)):
+    for x, top, bottom in ((299, 140, 232), (332, 233, 365)):
         for y in range(top, bottom):
             if y0 <= y < y0 + c.h:
                 c.set(x + 1, y - y0, NAVY)
@@ -207,35 +207,6 @@ def _studio(c: Canvas, x: int, floor: int, p: float, on: bool) -> None:
         _box(c, x + sx + 4, floor - 19, 2, 2, INK)
 
 
-def _study(c: Canvas, x: int, floor: int, p: float) -> None:
-    """Jarvis: notes leave the shelf one by one and end up in the thing that reads them."""
-    for shelf in range(3):
-        y = floor - 1 - shelf * 10
-        _box(c, x + 4, y, 34, 1, BLUE)
-        sx = x + 5
-        i = 0
-        while sx < x + 36:
-            w, h = 1 + int(hash01(shelf, i, 5) * 3), 5 + int(hash01(shelf, i, 6) * 3)
-            _box(c, sx, y - h, min(w, x + 37 - sx), h, (NAVY, BLUE, SAND, EMBER, NAVY, BONE)[int(hash01(shelf, i, 7) * 6)])
-            sx += w + (hash01(shelf, i, 8) > 0.7)
-            i += 1
-    cx, cy = x + 72, floor - 17
-    for y in range(cy - 15, cy + 16):
-        for xx in range(cx - 17, cx + 18):
-            d = math.hypot(xx - cx, y - cy)
-            if d <= 15:
-                ring = 0.5 + 0.5 * math.sin(d * 0.9 - TAU * 3 * p)
-                tone = (1 - d / 15) ** 0.9 * (0.45 + 0.55 * ring) if d > 4 else 1.0
-                if tone > threshold(xx, y) * 0.9:
-                    c.set(xx, y, ramp(tone, [NAVY, BLUE, BONE], xx, y))
-    for k in range(5):
-        q = (p * 2 + k / 5) % 1
-        sy = floor - 6 - (k % 3) * 10
-        nx = x + 38 + q * 22
-        ny = sy + (cy - sy) * q - 5 * math.sin(math.pi * q)
-        _box(c, int(nx), int(ny), 2, 2, BONE)
-
-
 def _servers(c: Canvas, x: int, floor: int, p: float) -> None:
     """isak-sandbox: three racks. The middle one goes down, smokes, and comes back."""
     for rack in range(3):
@@ -281,7 +252,6 @@ def house(ctx: dict, light, projects: dict) -> bytes:
     _shaft(base, y0)
     warm = [INK, NIGHT, EMBER, SAND]
     _wall(base, ROOMS["loopline"], y0, (86, 5), 0.62 if where == "loopline" else 0.36, warm)
-    _wall(base, ROOMS["jarvis"], y0, (72, 16), 0.75, [INK, NIGHT, NAVY])
     _wall(base, ROOMS["isak-sandbox"], y0, (86, 5), 0.62 if where == "isak-sandbox" else 0.6,
           warm if where == "isak-sandbox" else [INK, NIGHT, NAVY])
     _shaft_ends(base, y0)
@@ -299,7 +269,6 @@ def house(ctx: dict, light, projects: dict) -> bytes:
         c = base.copy()
         _fish(c, p)
         _studio(c, ROOMS["loopline"][0], floor["loopline"], p, where == "loopline")
-        _study(c, ROOMS["jarvis"][0], floor["jarvis"], p)
         _servers(c, ROOMS["isak-sandbox"][0], floor["isak-sandbox"], p)
         if where:
             _person(c, ROOMS[where][0] + (88 if where == "loopline" else 82), floor[where], f)
@@ -308,13 +277,12 @@ def house(ctx: dict, light, projects: dict) -> bytes:
 
 
 def _shaft_ends(c: Canvas, y0: int) -> None:
-    """The ladders carry on through the rooms down to their floors."""
-    for top, bottom in ((263, 297), (324, 366)):
-        for y in range(top, bottom):
-            c.set(333, y - y0, NAVY)
-            c.set(338, y - y0, NAVY)
-            if y % 4 == 0:
-                _box(c, 333, y - y0, 6, 1, BLUE)
+    """The ladder carries on through the server room down to its floor."""
+    for y in range(324, 366):
+        c.set(333, y - y0, NAVY)
+        c.set(338, y - y0, NAVY)
+        if y % 4 == 0:
+            _box(c, 333, y - y0, 6, 1, BLUE)
 
 
 # --- abyss: the vault as particles ----------------------------------------------------
@@ -406,71 +374,96 @@ def abyss(ctx: dict, light, projects: dict) -> bytes:
     return apng(frames, 100)
 
 
-# --- formcraft: the submarine ---------------------------------------------------------
-def _submarine(c: Canvas, ox: int, oy: int, f: int, frames_n: int) -> None:
-    rx, ry = 60, 29
-    for y in range(-ry, ry + 1):
-        for x in range(-rx, rx + 1):
-            d = (abs(x) / rx) ** 2.6 + (abs(y) / ry) ** 2.6
-            if d <= 1:
-                tone = 0.62 - 0.55 * y / ry - 0.25 * d
-                c.set(ox + x, oy + y, ramp(tone, [NIGHT, EMBER, SAND, SAND, BONE], ox + x, y + 64))
-    for y in range(12):  # conning tower and periscope
-        _box(c, ox - 14 - y // 4, oy - ry - 11 + y, 26 + y // 2, 1, SAND if y > 1 else BONE)
-    _box(c, ox + 2, oy - ry - 19, 2, 8, BLUE)
-    _box(c, ox + 2, oy - ry - 19, 6, 2, BLUE)
-    for k in range(12):  # tail fins
-        _box(c, ox - rx - 7 + k // 2, oy - 14 + k, 6, 1, EMBER)
-        _box(c, ox - rx - 7 + k // 2, oy + 14 - k, 6, 1, EMBER)
-    blade = (11, 8, 4, 8)[f % 4]
-    _box(c, ox - rx - 10, oy - blade, 2, 2 * blade + 1, BLUE)
-    _box(c, ox + rx - 1, oy + 3, 5, 6, BONE)  # headlamp
+# --- formcraft: the computer on the ledge ----------------------------------------------
+LEDGE_Y = 80              # local row the computer stands on
+CRT = (44, 18, 92, 56)    # x, y, width, height of the monitor
 
-    wx, wy, ww, wh = ox - 41, oy - 20, 84, 41  # the window
-    _box(c, wx - 2, wy - 1, ww + 4, wh + 2, NAVY)
-    _box(c, wx - 1, wy - 2, ww + 2, wh + 4, NAVY)
-    _box(c, wx, wy, ww, wh, INK)
+
+def _ledge(c: Canvas) -> None:
+    """A shelf of rock from the left edge, thinning out to a point inside the slice."""
+    for x in range(172):
+        t = x / 172
+        top = LEDGE_Y + 2 * (fbm(x / 12.0, seed=401) - 0.5) + 8 * t ** 6
+        bottom = c.h - 3 - 14 * t ** 2 - 5 * fbm(x / 9.0, seed=403)
+        for y in range(int(top), int(bottom)):
+            tone = 0.75 * (1 - (y - top) / 9) + 0.5 * (fbm(x / 14.0, y / 3.0, seed=405) - 0.3)
+            c.set(x, y, ramp(tone, [INK, NIGHT, NAVY, BLUE], x, y))
+
+
+def _glow(c: Canvas) -> None:
+    """Light from the screen, spilling into the water around it."""
+    x0, y0, w, h = CRT
+    for y in range(4, LEDGE_Y):
+        for x in range(0, 200):
+            dx, dy = max(x0 - x, 0, x - x0 - w), max(y0 - y, 0, y - y0 - h)
+            tone = 0.62 * max(0.0, 1 - math.hypot(dx, dy * 1.3) / 28) ** 1.3
+            if tone > threshold(x, y):
+                c.px[y][x] = NAVY
+
+
+def _computer(c: Canvas) -> None:
+    x0, y0, w, h = CRT
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            if (x in (x0, x0 + w - 1)) and (y in (y0, y0 + h - 1)):
+                continue
+            tone = 0.95 - 0.5 * (y - y0) / h - 0.25 * (x - x0) / w
+            c.set(x, y, ramp(tone, [BLUE, SAND, BONE], x, y))
+    _box(c, x0 + 28, y0 + h, w - 56, 3, NAVY)                    # foot
+    _box(c, x0 + 18, y0 + h + 3, w - 36, 3, BLUE)
+    _box(c, x0 + 5, y0 + 4, w - 10, h - 13, NAVY)                # bezel
+    _box(c, x0 + 7, y0 + 6, w - 14, h - 17, INK)
+    _box(c, x0 + w - 12, y0 + h - 6, 4, 2, EMBER)                # power light
+    for k in range(5):
+        _box(c, x0 + 8 + k * 3, y0 + h - 6, 1, 3, NAVY)          # grille
+
+
+def _screen(c: Canvas, f: int, frames_n: int) -> None:
+    """Two fields are typed, the box is ticked, the button lights up."""
+    wx, wy = CRT[0] + 7, CRT[1] + 6
     beat = f * 30 // frames_n
     for row in range(2):
-        y = wy + 4 + row * 12
-        _frame(c, wx + 5, y, ww - 10, 9, BLUE)
-        typed = max(0, min((11, 8)[row], beat - row * 11))
+        y = wy + 3 + row * 12
+        _frame(c, wx + 4, y, 70, 9, BLUE)
+        typed = max(0, min((10, 7)[row], beat - row * 11))
         for k in range(typed):
-            _box(c, wx + 8 + k * 6, y + 3, 4, 3, BONE)
+            _box(c, wx + 7 + k * 6, y + 3, 4, 3, BONE)
         if row * 11 <= beat < row * 11 + 11 and f % 6 < 3:
-            _box(c, wx + 8 + typed * 6, y + 2, 1, 5, SAND)
-    y = wy + 29
-    _frame(c, wx + 5, y, 9, 9, BLUE)
+            _box(c, wx + 7 + typed * 6, y + 2, 1, 5, SAND)
+    y = wy + 27
+    _frame(c, wx + 4, y, 9, 9, BLUE)
     if beat >= 21:
         for dx, dy in ((2, 4), (3, 5), (4, 4), (5, 3), (6, 2)):
-            c.set(wx + 5 + dx, y + dy, SAND)
-            c.set(wx + 5 + dx, y + dy + 1, SAND)
+            _box(c, wx + 4 + dx, y + dy, 1, 2, SAND)
     sent = beat >= 24
-    _box(c, wx + 47, y, 32, 9, EMBER if sent else NIGHT)
-    c.text("send", wx + 52, y + 1, BONE if sent else BLUE)
+    _box(c, wx + 42, y, 32, 9, EMBER if sent else NIGHT)
+    c.text("send", wx + 47, y + 1, BONE if sent else BLUE)
+
+
+def _kelp(c: Canvas, p: float) -> None:
+    for n, (x, tall) in enumerate(((12, 40), (19, 27), (27, 34), (138, 25), (143, 15))):
+        for k in range(tall):
+            sway = 3.5 * (k / tall) ** 1.5 * math.sin(TAU * (p - k / 38) + n)
+            xx, y = int(x + sway), LEDGE_Y + 1 - k
+            c.set(xx, y, BLUE if k > tall * 0.6 else NAVY)
+            if k % 5 == 2:
+                side = 1 if (k // 5) % 2 else -1
+                c.set(xx + side, y, NAVY)
+                c.set(xx + 2 * side, y - 1, BLUE)
 
 
 def formcraft(ctx: dict, light, projects: dict) -> bytes:
     frames_n = 80
     base = backdrop("formcraft", light)
-    ox, oy = 98, 56
-    for y in range(oy, base.h):  # the headlamp's cone, falling towards the sea floor
-        for x in range(ox + 62, 340):
-            d = x - ox - 62
-            across = 1 - abs(y - (oy + 6 + 0.16 * d)) / (3 + 0.17 * d)
-            tone = max(0.0, across) ** 0.8 * (1 - d / 190) * 0.75 if d < 190 else 0
-            if tone > threshold(x, y):
-                base.px[y][x] = BLUE if tone > 0.45 else NAVY
-    _title(base, projects["formcraft"], 200, 22)
+    _glow(base)
+    _ledge(base)
+    _computer(base)
+    _title(base, projects["formcraft"], 200, 34)
     frames = []
     for f in range(frames_n):
         c = base.copy()
-        bob = round(1.4 * math.sin(TAU * f / frames_n))
-        _submarine(c, ox, oy + bob, f, frames_n)
-        for k in range(7):  # bubbles from the propeller
-            q = (f / frames_n * 2 + k / 7) % 1
-            x, y = int(24 - 8 * q + 3 * math.sin(9 * q + k)), int(52 - 44 * q)
-            _box(c, x, y, 2 if k % 3 == 0 else 1, 2 if k % 3 == 0 else 1, BLUE)
+        _screen(c, f, frames_n)
+        _kelp(c, f / frames_n)
         frames.append(c)
     return apng(frames, 130)
 
