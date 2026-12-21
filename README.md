@@ -1,44 +1,29 @@
 <!--
-  The images are drawn by .github/profile/render.py and published to the
-  `output` branch by .github/workflows/profile.yml, hourly and on every change.
+  One picture in six slices, drawn by .github/profile/render.py and published to
+  the `output` branch by .github/workflows/profile.yml. The slices must stay on
+  one line with nothing between them, or gaps show up in the picture.
 -->
+<p><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/hero.png" align="top" width="100%" alt="ICOOLHED. DevOps student, self-hosted, audio tools. A pixel sky over snowy ridges and a small cabin, following the real light, moon and weather in Stockholm." /><a href="https://github.com/Icoolhed/datorvakt"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/shore.png" align="top" width="100%" alt="Datorvakt, an alarm for security changes: a lighthouse sweeping its beam over the bay below the cabin." /></a><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/house.png" align="top" width="100%" alt="Three rooms dug out under the cabin. Jarvis knows my notes, Loopline is a music file server, isak-sandbox is K3s to break." /><a href="https://github.com/Icoolhed/abyss-view"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/abyss.png" align="top" width="100%" alt="Abyss, an Obsidian vault, alive: a cloud of glowing particles in deep water, turning from a jellyfish into Saturn into a galaxy." /></a><a href="https://github.com/icoolhed-hq/formcraft"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/formcraft.png" align="top" width="100%" alt="Formcraft, a visual form builder: a yellow submarine whose window is a form filling itself in." /></a><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/seabed.png" align="top" width="100%" alt="The sea floor is my GitHub contributions over the last 12 months, one point per week." /></p>
 
-<img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/hero.png" width="100%" alt="ICOOLHED. DevOps student, self-hosted, audio tools. A dithered sky over three ridgelines and a small cabin. The light, the moon, the weather and the season follow what is really happening in Stockholm." />
+I'm Isak, a DevOps student in Sweden. I run my own servers, break them on purpose, and build tools around making music.
 
-<br />
+**Public**
 
-<p align="center">
-  <b>Isak.</b> DevOps student in Sweden.<br />
-  I run my own servers, break them on purpose in a K3s sandbox,<br />
-  and build tools around making music.
-</p>
+- [Abyss](https://github.com/Icoolhed/abyss-view) turns an Obsidian vault into glowing particles that form shapes and react to the music you're playing.
+- [Datorvakt](https://github.com/Icoolhed/datorvakt) tells my phone when my Windows PC's security settings change.
+- [Formcraft](https://github.com/icoolhed-hq/formcraft) builds forms visually and exports them as React. [Try it](https://formcraft-teal-alpha.vercel.app/preview.html).
 
-<p align="center">
-  <sub><code>NOW</code>&nbsp; building Loopline &nbsp;·&nbsp; learning Linux, Bash, K3s and CI/CD</sub>
-</p>
-
-<br />
-
-<p align="center">
-  <a href="https://github.com/Icoolhed/datorvakt"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-datorvakt.png" width="99%" alt="Datorvakt: a Windows alarm that tells my phone when the computer's security settings change. Public repo." /></a>
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-loopline.png" width="49%" alt="Loopline: a self-hosted file server built around a music producer's workflow." />
-  <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-jarvis.png" width="49%" alt="Jarvis: a personal assistant built on my own notes." />
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-isak-sandbox.png" width="49%" alt="isak-sandbox: a single-node K3s lab for breaking things safely." />
-  <a href="https://github.com/icoolhed-hq/formcraft"><img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/card-formcraft.png" width="49%" alt="Formcraft: a visual form builder in one React file. Public repo." /></a>
-</p>
-
-<br />
-
-<img src="https://raw.githubusercontent.com/Icoolhed/Icoolhed/output/contributions.png" width="100%" alt="My GitHub contributions over the last 12 months drawn as a dithered ridgeline, one point per week, with the total, best day and longest streak." />
+**Private:** Loopline, a file server for music producers. Jarvis, an assistant built on my notes. isak-sandbox, a K3s lab.
 
 <details>
-<summary><sub>How this page is drawn</sub></summary>
+<summary>What's real in the picture</summary>
 <br />
-<sub>Every image comes from <a href="https://github.com/Icoolhed/Icoolhed/tree/main/.github/profile">a small Python script</a> in this repo: ordered dithering in eight colours, no dependencies, redrawn every hour. The sky follows Stockholm: the sun's height, the moon's phase, cloud, rain and snow, and northern lights on the rare nights the Kp index reaches 5. Rain, snow and the chimney smoke lean with the wind. The cabin window is lit if I pushed something today or yesterday, every star is a contribution from the last 12 months, and each contribution today is a shooting star tonight.</sub>
+
+[A Python script](https://github.com/Icoolhed/Icoolhed/tree/main/.github/profile) with no dependencies redraws it several times a day, in eight colours.
+
+- The sun, moon, clouds, rain, snow and wind are Stockholm's. Northern lights show up when the Kp index reaches 5.
+- The cabin window is lit if I contributed something today or yesterday. Each contribution today is a shooting star tonight.
+- The mountains on the sea floor are my last 12 months, one point per week.
+- Whoever lives there works in the server room by day and in the studio in the evening. After 23 the rooms are empty.
+
 </details>
